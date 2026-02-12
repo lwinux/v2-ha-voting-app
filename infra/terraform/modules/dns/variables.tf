@@ -1,29 +1,26 @@
-variable "zone_name" {
-  description = "Private hosted zone name, e.g. internal.ha-voting-app.local"
+variable "dns_zone_name" {
+  description = "DNS zone name (e.g., 'example.com'). Not used if zone_id is specified."
   type        = string
+  default     = null
 }
 
-variable "vpc_id" {
-  description = "VPC ID to associate the private hosted zone with"
+variable "zone_id" {
+  description = "Route53 Hosted Zone ID (optional). Use this when multiple zones with the same name exist."
   type        = string
+  default     = null
 }
 
-variable "alb" {
-  description = "ALB target for alias records. Set to null if not needed."
-  type = object({
-    dns_name = string
-    zone_id  = string
-    records  = set(string) # subdomain labels, e.g. ["app", "api"]
-  })
-  default = null
+variable "domain" {
+  description = "Domain prefix per workspace (e.g., {dev = 'dev', prod = 'www'})"
+  type        = map(string)
+  default = {
+    default = "dev"  # Default workspace maps to dev subdomain
+    dev     = "dev"
+    prod    = "www"
+  }
 }
 
-variable "nlb" {
-  description = "NLB target for alias records. Set to null if not needed."
-  type = object({
-    dns_name = string
-    zone_id  = string
-    records  = set(string) # subdomain labels, e.g. ["backend-tcp"]
-  })
-  default = null
+variable "alb_dns_name" {
+  description = "ALB DNS name for CNAME record"
+  type        = string
 }

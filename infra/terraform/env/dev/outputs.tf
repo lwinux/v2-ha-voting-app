@@ -1,4 +1,6 @@
-#instance outputs as maps
+################################################################################
+# EC2 Instance Outputs
+################################################################################
 
 output "instance_ids" {
   description = "Instance IDs by name"
@@ -46,21 +48,37 @@ output "instance_security_group_ids" {
 #   value       = module.compute.public_dns["public_b"]
 # }
 
+################################################################################
+# Network Outputs
+################################################################################
+
 output "vpc_id" {
-  value = module.aws_vpc.vpc_id
-}
-output "aws_subnet" {
-  value = [for i, subnet in module.aws_subnet : subnet.subnet_id]
-}
-output "aws_subnet_name" {
-  value = [for i, subnet_name in module.aws_subnet : module.aws_subnet[i].subnet_name]
+  description = "VPC ID"
+  value       = module.aws_vpc.vpc_id
 }
 
-# Outputs - Application Load Balancers
+output "aws_subnet" {
+  description = "Subnet IDs"
+  value       = [for i, subnet in module.aws_subnet : subnet.subnet_id]
+}
+
+output "aws_subnet_name" {
+  description = "Subnet names"
+  value       = [for i, subnet_name in module.aws_subnet : module.aws_subnet[i].subnet_name]
+}
+
+################################################################################
+# Load Balancer Outputs
+################################################################################
 
 output "alb_dns_name" {
   description = "Public ALB DNS name (Frontend)"
   value       = aws_lb.alb.dns_name
+}
+
+output "alb_zone_id" {
+  description = "ALB zone ID"
+  value       = aws_lb.alb.zone_id
 }
 
 output "alb_arn" {
@@ -79,9 +97,29 @@ output "nlb_arn" {
   value       = aws_lb.nlb.arn
 }
 
-# Outputs - Target Groups
-# Outputs for application load balancer target group
-# Outputs - Target Groups
+################################################################################
+# DNS and SSL Certificate Outputs
+################################################################################
+
+output "app_domain" {
+  description = "Application domain from DNS module"
+  value       = module.dns.app_domain
+}
+
+output "certificate_arn" {
+  description = "ACM certificate ARN"
+  value       = module.dns.certificate_arn
+}
+
+output "dns_zone_id" {
+  description = "Route53 zone ID from DNS module"
+  value       = module.dns.zone_id
+}
+
+################################################################################
+# Target Group Outputs
+################################################################################
+
 output "vote_target_group_arn" {
   description = "Vote Target Group ARN"
   value       = aws_lb_target_group.vote_tg.arn
@@ -97,6 +135,10 @@ output "backend_target_group_arn" {
   value       = aws_lb_target_group.backend_tg.arn
 }
 
+################################################################################
+# Data Layer Outputs - Redis
+################################################################################
+
 output "redis_endpoint" {
   description = "Redis cluster endpoint"
   value       = module.redis.redis_endpoint
@@ -107,7 +149,10 @@ output "redis_connection_string" {
   value       = module.redis.redis_connection_string
 }
 
-# PostgreSQL RDS Outputs
+################################################################################
+# Data Layer Outputs - PostgreSQL
+################################################################################
+
 output "postgres_endpoint" {
   description = "PostgreSQL RDS endpoint"
   value       = module.rds.db_instance_endpoint

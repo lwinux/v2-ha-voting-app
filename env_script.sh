@@ -3,7 +3,7 @@
 # setup-env.sh - Complete environment setup script
 
 # 1. Create secrets directory if it doesn't exist
-SECRETS_DIR="$HOME/.secrets/ironhack/ha-voting-app"
+SECRETS_DIR="$HOME/.secrets/ironhack/v2-ha-voting-app"
 mkdir -p "$SECRETS_DIR"
 echo "✓ Secrets directory ready: $SECRETS_DIR"
 
