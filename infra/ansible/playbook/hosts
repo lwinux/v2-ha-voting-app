@@ -1,0 +1,14 @@
+[bastion]
+bastion-1 ansible_host=13.36.234.169 ansible_user=ec2-user
+bastion-2 ansible_host=15.237.107.138 ansible_user=ec2-user
+
+[private]
+private-host-1 ansible_host=10.0.2.89 ansible_user=ec2-user
+private-host-2 ansible_host=10.0.4.196 ansible_user=ec2-user
+
+
+[private:vars]
+ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ForwardAgent=yes -o ProxyCommand="ssh -W %h:%p -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ec2-user@13.36.234.169"'
+
+[bastion:vars]
+ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'

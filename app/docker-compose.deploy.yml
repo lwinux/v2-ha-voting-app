@@ -1,0 +1,71 @@
+services:
+  vote:
+    image: "lilywalch/vote-image:latest"
+    container_name: app-vote
+    profiles: ["frontend"]
+    ports:
+      - "8080:80"
+    environment:
+      REDIS_HOST: "ha-voting-app-ha-voting-app-redis-cluster.44xdlp.0001.euw3.cache.amazonaws.com"
+      REDIS_PORT: 6379
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  result:
+    image: "mrrobofliper/result-image-new:latest"
+    container_name: app-result
+    profiles: ["frontend"]
+    ports:
+      - "8081:80"
+    environment:
+      PGSSLMODE: "require"
+      PGHOST: "ha-voting-app-rds.cluucc8u63ee.eu-west-3.rds.amazonaws.com"  
+      PGPORT: "5432"
+      PGUSER: "username"
+      PGPASSWORD: 'password'
+      PGDATABASE: "mydb"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      
+  worker:
+    image: "lilywalch/worker-image:latest"
+    container_name: app-worker
+    profiles: ["worker"]
+    environment:
+    
+      REDIS_HOST: "ha-voting-app-ha-voting-app-redis-cluster.44xdlp.0001.euw3.cache.amazonaws.com"
+      REDIS_PORT: 6379
+      
+      DB_HOST: "ha-voting-app-rds.cluucc8u63ee.eu-west-3.rds.amazonaws.com"
+      DB_USERNAME: "username"
+      DB_PASSWORD: "password"
+      DB_NAME: "mydb"
+      DB_SSLMODE: "Require"
+      DB_SSL_TRUST: "true"
+      
+
+      PGSSLMODE: "require"
+      PGHOST: "ha-voting-app-rds.cluucc8u63ee.eu-west-3.rds.amazonaws.com"
+      PGPORT: "5432"
+      PGUSER: "username"
+      PGPASSWORD: 'password'
+      PGDATABASE: "mydb"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "ps aux | grep worker || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+    
+ 

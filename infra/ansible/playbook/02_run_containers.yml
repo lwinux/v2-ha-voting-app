@@ -1,0 +1,95 @@
+---
+# =============================================================================
+# Pull images and run containers on target hosts
+# =============================================================================
+
+
+- name: Prepare all hosts
+  hosts: all
+  become: true
+  vars:
+    app_dir: /opt/app
+
+  tasks:
+    - name: Ensure app dir exists
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy docker-compose.deploy.yml to all hosts
+      ansible.builtin.copy:
+        src: ../../../app/docker-compose.deploy.yml
+        dest: "{{ app_dir }}/docker-compose.deploy.yml"
+        mode: "0644"
+
+#CLEAN UP CONTAINERS
+- name: Stop all running containers
+  hosts: all
+  become: true
+  tasks:
+    - name: Stop all containers              
+      ansible.builtin.shell: |
+        docker stop $(docker ps -aq) || true
+      args:
+        executable: /bin/bash
+      ignore_errors: yes
+      changed_when: false
+
+    - name: Remove all containers            
+      ansible.builtin.shell: |
+        docker rm $(docker ps -aq) || true
+      args:
+        executable: /bin/bash
+      ignore_errors: yes
+      changed_when: false
+
+    - name: Remove unused images             
+      ansible.builtin.shell: |
+        docker image prune -af
+      args:
+        executable: /bin/bash
+      changed_when: false
+
+# BASTION HOSTs: Pull images and start containers
+- name: Pull images and start containers
+  hosts: bastion
+  become: true
+  vars:
+    docker_images:
+      - "lilywalch/result-image:latest"
+      - "lilywalch/vote-image:latest"
+  tasks:
+    - name: Pull images
+      ansible.builtin.shell: |
+        docker pull {{ item }}
+      args:
+        executable: /bin/bash
+      loop: "{{ docker_images }}"
+
+    - name: Start containers
+      ansible.builtin.shell: |
+        docker compose -f docker-compose.deploy.yml --profile frontend up -d
+      args:
+        chdir: /opt/app
+
+# PRIVATE HOSTs: Pull images and start containers
+- name: Pull images and start containers
+  hosts: private
+  become: true
+  vars:
+    docker_images:
+      - "lilywalch/worker-image:latest"
+  tasks:
+    - name: Pull images
+      ansible.builtin.shell: |
+        docker pull {{ item }}
+      args:
+        executable: /bin/bash
+      loop: "{{ docker_images }}"
+  
+    - name: Start containers
+      ansible.builtin.shell: |
+        docker compose -f docker-compose.deploy.yml --profile worker up -d
+      args:
+        chdir: /opt/app

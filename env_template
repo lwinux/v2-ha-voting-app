@@ -1,0 +1,156 @@
+# =============================================================================
+# HA VOTING APP - Environment Configuration
+# =============================================================================
+# Central configuration for AWS resources, Ansible, and Docker services
+# Naming pattern: {PREFIX}-{NAME}-{SUFFIX}
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Core Project Settings
+# -----------------------------------------------------------------------------
+PROJECT_NAME=ha-voting-app
+PREFIX=lwinux
+ENVIRONMENT=dev
+AWS_REGION=eu-central-1
+AWS_ACCOUNT_ID=123456789012
+
+# -----------------------------------------------------------------------------
+# AWS Resource Naming Components
+# -----------------------------------------------------------------------------
+# Resources will be named as: {PREFIX}-{RESOURCE_TYPE}-{SUFFIX}
+# Example: john-vpc-dev, john-subnet-public-dev, john-ec2-1-dev
+
+RESOURCE_SUFFIX=${ENVIRONMENT}
+RESOURCE_PREFIX=${PREFIX}
+
+# -----------------------------------------------------------------------------
+# Terraform State
+# -----------------------------------------------------------------------------
+TF_STATE_BUCKET=${PREFIX}-tfstate-${PROJECT_NAME}
+TF_STATE_LOCK_TABLE=${PREFIX}-tflock-${PROJECT_NAME}
+TF_STATE_REGION=${AWS_REGION}
+TF_STATE_KEY_DEPLOY=deploy/terraform.tfstate
+TF_STATE_KEY_SETUP=setup/terraform.tfstate
+
+# -----------------------------------------------------------------------------
+# SSH Configuration
+# -----------------------------------------------------------------------------
+SSH_KEY_NAME=${PREFIX}-key-${ENVIRONMENT}
+SSH_KEY_PATH=~/.ssh/${SSH_KEY_NAME}.pem
+SSH_USER=ubuntu
+
+
+# -----------------------------------------------------------------------------
+# Network Settings
+# -----------------------------------------------------------------------------
+VPC_CIDR=10.0.0.0/16
+
+# Availability Zones Configuration
+AVAILABILITY_ZONE_1=${AWS_REGION}a
+AVAILABILITY_ZONE_2=${AWS_REGION}b
+AVAILABILITY_ZONE_PRIMARY=${AVAILABILITY_ZONE_1}
+
+# Subnets
+SUBNET_PUBLIC_CIDR=10.0.1.0/24
+SUBNET_PRIVATE_CIDR=10.0.2.0/24
+
+# Optional: Multi-AZ setup (uncomment if needed)
+# SUBNET_PUBLIC_CIDR_2=10.0.3.0/24
+# SUBNET_PRIVATE_CIDR_2=10.0.4.0/24
+
+ALLOWED_SSH_CIDR=0.0.0.0/0
+
+# -----------------------------------------------------------------------------
+# EC2 Instances
+# -----------------------------------------------------------------------------
+INSTANCE_TYPE=t3.micro
+INSTANCE_COUNT=2
+BASTION_TYPE=t3.micro
+
+# Naming pattern: {PREFIX}-{ROLE}-{INDEX}-{SUFFIX}
+# Example: john-bastion-1-dev, john-app-1-dev, john-app-2-dev
+
+# -----------------------------------------------------------------------------
+# ECR Configuration
+# -----------------------------------------------------------------------------
+ECR_REGISTRY=${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+ECR_REPO_PREFIX=${PREFIX}
+
+# ECR Repository naming: {PREFIX}/{SERVICE}
+# Example: john/vote, john/result, john/worker
+ECR_SERVICES=vote,result,worker
+
+# -----------------------------------------------------------------------------
+# IAM Resources
+# -----------------------------------------------------------------------------
+# Naming pattern: {PREFIX}-{ROLE}-{RESOURCE}-{SUFFIX}
+IAM_ROLE_EC2=${PREFIX}-ec2-role-${ENVIRONMENT}
+IAM_PROFILE_EC2=${PREFIX}-ec2-profile-${ENVIRONMENT}
+IAM_POLICY_ECR=${PREFIX}-ecr-policy-${ENVIRONMENT}
+
+# -----------------------------------------------------------------------------
+# Docker Images
+# -----------------------------------------------------------------------------
+IMAGE_TAG=latest
+
+# Full image paths: {ECR_REGISTRY}/{PREFIX}/{SERVICE}:{TAG}
+VOTE_IMAGE=${ECR_REGISTRY}/${ECR_REPO_PREFIX}/vote:${IMAGE_TAG}
+RESULT_IMAGE=${ECR_REGISTRY}/${ECR_REPO_PREFIX}/result:${IMAGE_TAG}
+WORKER_IMAGE=${ECR_REGISTRY}/${ECR_REPO_PREFIX}/worker:${IMAGE_TAG}
+REDIS_IMAGE=redis:alpine
+POSTGRES_IMAGE=postgres:15-alpine
+
+# -----------------------------------------------------------------------------
+# Application Configuration
+# -----------------------------------------------------------------------------
+# PostgreSQL
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=change_me_in_production
+POSTGRES_DB=voting_db
+POSTGRES_PORT=5432
+
+# Redis
+REDIS_HOST=redis
+REDIS_PORT=6379
+
+# Application Ports
+VOTE_PORT=8080
+RESULT_PORT=8081
+
+# -----------------------------------------------------------------------------
+# Ansible Variables
+# -----------------------------------------------------------------------------
+# These will be populated from Terraform outputs
+BASTION_PUBLIC_IP=
+PRIVATE_HOST_1_IP=
+PRIVATE_HOST_2_IP=
+
+# -----------------------------------------------------------------------------
+# Resource Naming Reference
+# -----------------------------------------------------------------------------
+# VPC:              {PREFIX}-vpc-{SUFFIX}
+# Subnet:           {PREFIX}-subnet-{public|private}-{SUFFIX}
+# Security Group:   {PREFIX}-sg-{service}-{SUFFIX}
+# EC2 Instance:     {PREFIX}-{role}-{index}-{SUFFIX}
+# Bastion:          {PREFIX}-bastion-{SUFFIX}
+# ECR Repository:   {PREFIX}/{service}
+# IAM Role:         {PREFIX}-{service}-role-{SUFFIX}
+# S3 Bucket:        {PREFIX}-tfstate-{project}
+# DynamoDB Table:   {PREFIX}-tflock-{project}
+# EIP:              {PREFIX}-eip-{service}-{SUFFIX}
+# NAT Gateway:      {PREFIX}-nat-{SUFFIX}
+# Internet Gateway: {PREFIX}-igw-{SUFFIX}
+# Route Table:      {PREFIX}-rt-{public|private}-{SUFFIX}
+# -----------------------------------------------------------------------------
+
+# =============================================================================
+# Usage Instructions
+# =============================================================================
+# 1. Copy to ha-voting-app/secrets/.env
+# 2. Replace 'your-name' and placeholder values
+# 3. Source in Terraform: generate tfvars from this file
+# 4. Source in Ansible: use as vars_file or environment
+# 5. Source in Docker: use env_file directive
+# 
+# Security: NEVER commit this file with real credentials
+# =============================================================================
