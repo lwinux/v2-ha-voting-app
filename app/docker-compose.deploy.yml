@@ -17,12 +17,18 @@ services:
       start_period: 10s
 
   result:
-    image: "mrrobofliper/result-image-new:latest"
+    image: "lilywalch/result-image-original"
     container_name: app-result
     profiles: ["frontend"]
     ports:
       - "8081:80"
     environment:
+      PG_HOST: "v2-lwinux-rds.cbamuw2quynv.eu-central-1.rds.amazonaws.com"
+      PG_PORT: "5432"
+      PG_USER: "postgres"
+      PG_PASSWORD: "postgres"
+      PG_DATABASE: "postgres"
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
       PGSSLMODE: "require"
       PGHOST: "v2-lwinux-rds.cbamuw2quynv.eu-central-1.rds.amazonaws.com"  
       PGPORT: "5432"
@@ -38,7 +44,7 @@ services:
       start_period: 10s
       
   worker:
-    image: "lilywalch/worker-image:latest"
+    image: "lilywalch/worker-image-original"
     container_name: app-worker
     profiles: ["worker"]
     environment:

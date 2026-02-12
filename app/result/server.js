@@ -67,15 +67,19 @@ async.retry(
 );
 
 function getVotes(client) {
+  console.log("Querying votes...");
   client.query('SELECT vote, COUNT(id) AS count FROM votes GROUP BY vote', [], function (err, result) {
     if (err) {
       console.error("Error performing query: " + err);
     } else {
+      console.log("Query result:", JSON.stringify(result.rows));
       var votes = collectVotesFromResult(result);
+      console.log("Collected votes:", JSON.stringify(votes));
 
       // Broadcast to both namespaces
       rootNamespace.emit("scores", JSON.stringify(votes));
       resultNamespace.emit("scores", JSON.stringify(votes));
+      console.log("Emitted scores:", JSON.stringify(votes));
     }
 
     // Repeat periodically

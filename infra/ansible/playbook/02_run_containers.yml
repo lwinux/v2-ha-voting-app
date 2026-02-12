@@ -57,7 +57,7 @@
   become: true
   vars:
     docker_images:
-      - "lilywalch/result-image:latest"
+      - "lilywalch/result-image-original"
       - "lilywalch/vote-image:latest"
   tasks:
     - name: Pull images
@@ -79,7 +79,7 @@
   become: true
   vars:
     docker_images:
-      - "lilywalch/worker-image:latest"
+      - "lilywalch/worker-image-original"
   tasks:
     - name: Pull images
       ansible.builtin.shell: |
