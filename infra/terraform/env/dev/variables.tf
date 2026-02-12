@@ -7,19 +7,19 @@ variable "project_name" {
 variable "aws_region" {
   description = "AWS region to deploy resources in"
   type        = string
-  default     = "eu-west-3"
+  default     = "eu-central-1"
 }
 
 variable "prefix" {
   description = "Prefix for resource names"
   type        = string
-  default     = "v2-lwinux"
+  default     = "v2-lwinux-"
 }
 
 variable "key_name" {
   description = "name of the key used for connecting to instances"
   type        = string
-  default     = "lily-terraform-feb-2026-eu-west-3"
+  default     = "alex-frankfurt-key"
 }
 
 variable "my_ip_cidr" {

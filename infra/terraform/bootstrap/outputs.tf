@@ -21,8 +21,8 @@ output "s3_bucket_region" {
 output "backend_config" {
   description = "Backend configuration for other modules"
   value = {
-    bucket       = aws_s3_bucket.terraform_state.id
-    region       = var.region
-    encrypt      = true
+    bucket  = aws_s3_bucket.terraform_state.id
+    region  = var.region
+    encrypt = true
   }
 }
