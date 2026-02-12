@@ -14,143 +14,62 @@ ENVIRONMENT=dev
 AWS_REGION=eu-central-1
 AWS_ACCOUNT_ID=123456789012
 
-# -----------------------------------------------------------------------------
-# AWS Resource Naming Components
-# -----------------------------------------------------------------------------
-# Resources will be named as: {PREFIX}-{RESOURCE_TYPE}-{SUFFIX}
-# Example: john-vpc-dev, john-subnet-public-dev, john-ec2-1-dev
-
-RESOURCE_SUFFIX=${ENVIRONMENT}
-RESOURCE_PREFIX=${PREFIX}
-
-# -----------------------------------------------------------------------------
-# Terraform State
-# -----------------------------------------------------------------------------
-TF_STATE_BUCKET=${PREFIX}-tfstate-${PROJECT_NAME}
-TF_STATE_LOCK_TABLE=${PREFIX}-tflock-${PROJECT_NAME}
-TF_STATE_REGION=${AWS_REGION}
-TF_STATE_KEY_DEPLOY=deploy/terraform.tfstate
-TF_STATE_KEY_SETUP=setup/terraform.tfstate
-
-# -----------------------------------------------------------------------------
-# SSH Configuration
-# -----------------------------------------------------------------------------
-SSH_KEY_NAME=${PREFIX}-key-${ENVIRONMENT}
-SSH_KEY_PATH=~/.ssh/${SSH_KEY_NAME}.pem
-SSH_USER=ubuntu
-
-
-# -----------------------------------------------------------------------------
-# Network Settings
-# -----------------------------------------------------------------------------
-VPC_CIDR=10.0.0.0/16
-
-# Availability Zones Configuration
-AVAILABILITY_ZONE_1=${AWS_REGION}a
-AVAILABILITY_ZONE_2=${AWS_REGION}b
-AVAILABILITY_ZONE_PRIMARY=${AVAILABILITY_ZONE_1}
-
-# Subnets
-SUBNET_PUBLIC_CIDR=10.0.1.0/24
-SUBNET_PRIVATE_CIDR=10.0.2.0/24
-
-# Optional: Multi-AZ setup (uncomment if needed)
-# SUBNET_PUBLIC_CIDR_2=10.0.3.0/24
-# SUBNET_PRIVATE_CIDR_2=10.0.4.0/24
-
-ALLOWED_SSH_CIDR=0.0.0.0/0
-
-# -----------------------------------------------------------------------------
-# EC2 Instances
-# -----------------------------------------------------------------------------
-INSTANCE_TYPE=t3.micro
-INSTANCE_COUNT=2
-BASTION_TYPE=t3.micro
-
-# Naming pattern: {PREFIX}-{ROLE}-{INDEX}-{SUFFIX}
-# Example: john-bastion-1-dev, john-app-1-dev, john-app-2-dev
-
-# -----------------------------------------------------------------------------
-# ECR Configuration
-# -----------------------------------------------------------------------------
-ECR_REGISTRY=${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
-ECR_REPO_PREFIX=${PREFIX}
-
-# ECR Repository naming: {PREFIX}/{SERVICE}
-# Example: john/vote, john/result, john/worker
-ECR_SERVICES=vote,result,worker
-
-# -----------------------------------------------------------------------------
-# IAM Resources
-# -----------------------------------------------------------------------------
-# Naming pattern: {PREFIX}-{ROLE}-{RESOURCE}-{SUFFIX}
-IAM_ROLE_EC2=${PREFIX}-ec2-role-${ENVIRONMENT}
-IAM_PROFILE_EC2=${PREFIX}-ec2-profile-${ENVIRONMENT}
-IAM_POLICY_ECR=${PREFIX}-ecr-policy-${ENVIRONMENT}
-
-# -----------------------------------------------------------------------------
-# Docker Images
-# -----------------------------------------------------------------------------
-IMAGE_TAG=latest
-
-# Full image paths: {ECR_REGISTRY}/{PREFIX}/{SERVICE}:{TAG}
-VOTE_IMAGE=${ECR_REGISTRY}/${ECR_REPO_PREFIX}/vote:${IMAGE_TAG}
-RESULT_IMAGE=${ECR_REGISTRY}/${ECR_REPO_PREFIX}/result:${IMAGE_TAG}
-WORKER_IMAGE=${ECR_REGISTRY}/${ECR_REPO_PREFIX}/worker:${IMAGE_TAG}
-REDIS_IMAGE=redis:alpine
-POSTGRES_IMAGE=postgres:15-alpine
-
-# -----------------------------------------------------------------------------
-# Application Configuration
-# -----------------------------------------------------------------------------
-# PostgreSQL
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=change_me_in_production
-POSTGRES_DB=voting_db
-POSTGRES_PORT=5432
-
-# Redis
-REDIS_HOST=redis
-REDIS_PORT=6379
-
-# Application Ports
-VOTE_PORT=8080
-RESULT_PORT=8081
-
-# -----------------------------------------------------------------------------
-# Ansible Variables
-# -----------------------------------------------------------------------------
-# These will be populated from Terraform outputs
-BASTION_PUBLIC_IP=
-PRIVATE_HOST_1_IP=
-PRIVATE_HOST_2_IP=
-
-# -----------------------------------------------------------------------------
-# Resource Naming Reference
-# -----------------------------------------------------------------------------
-# VPC:              {PREFIX}-vpc-{SUFFIX}
-# Subnet:           {PREFIX}-subnet-{public|private}-{SUFFIX}
-# Security Group:   {PREFIX}-sg-{service}-{SUFFIX}
-# EC2 Instance:     {PREFIX}-{role}-{index}-{SUFFIX}
-# Bastion:          {PREFIX}-bastion-{SUFFIX}
-# ECR Repository:   {PREFIX}/{service}
-# IAM Role:         {PREFIX}-{service}-role-{SUFFIX}
-# S3 Bucket:        {PREFIX}-tfstate-{project}
-# DynamoDB Table:   {PREFIX}-tflock-{project}
-# EIP:              {PREFIX}-eip-{service}-{SUFFIX}
-# NAT Gateway:      {PREFIX}-nat-{SUFFIX}
-# Internet Gateway: {PREFIX}-igw-{SUFFIX}
-# Route Table:      {PREFIX}-rt-{public|private}-{SUFFIX}
-# -----------------------------------------------------------------------------
-
-# =============================================================================
-# Usage Instructions
-# =============================================================================
-# 1. Copy to ha-voting-app/secrets/.env
-# 2. Replace 'your-name' and placeholder values
-# 3. Source in Terraform: generate tfvars from this file
-# 4. Source in Ansible: use as vars_file or environment
-# 5. Source in Docker: use env_file directive
-# 
-# Security: NEVER commit this file with real credentials
-# =============================================================================
+alb_arn = "arn:aws:elasticloadbalancing:eu-central-1:686699774218:loadbalancer/app/v2-lwinux--alb/6c5343c70a0a1a3e"
+alb_dns_name = "v2-lwinux--alb-360370130.eu-central-1.elb.amazonaws.com"
+aws_subnet = [
+  "subnet-07e910b79f58f356c",
+  "subnet-0715719ba7fdcee31",
+  "subnet-001b8b55556218f40",
+  "subnet-015b8fa980d781919",
+]
+aws_subnet_name = [
+  "ha-sub-private-a",
+  "ha-sub-private-b",
+  "ha-sub-public-a",
+  "ha-sub-public-b",
+]
+backend_target_group_arn = "arn:aws:elasticloadbalancing:eu-central-1:686699774218:targetgroup/v2-lwinux--backend-tg/127be16fb499f540"
+instance_ids = {
+  "v2-lwinux--frontend-1" = "i-0ea70b6ff303ed6a8"
+  "v2-lwinux--frontend-2" = "i-0b3cd82ad006727dd"
+  "v2-lwinux--worker-1" = "i-0aed99cfd88d824dd"
+  "v2-lwinux--worker-2" = "i-015b9548cfa5a0012"
+}
+instance_private_ips = {
+  "v2-lwinux--frontend-1" = "10.0.1.202"
+  "v2-lwinux--frontend-2" = "10.0.3.187"
+  "v2-lwinux--worker-1" = "10.0.2.35"
+  "v2-lwinux--worker-2" = "10.0.4.34"
+}
+instance_public_dns = {
+  "v2-lwinux--frontend-1" = "ec2-54-93-239-165.eu-central-1.compute.amazonaws.com"
+  "v2-lwinux--frontend-2" = "ec2-63-177-98-24.eu-central-1.compute.amazonaws.com"
+  "v2-lwinux--worker-1" = ""
+  "v2-lwinux--worker-2" = ""
+}
+instance_public_ips = {
+  "v2-lwinux--frontend-1" = "54.93.239.165"
+  "v2-lwinux--frontend-2" = "63.177.98.24"
+  "v2-lwinux--worker-1" = ""
+  "v2-lwinux--worker-2" = ""
+}
+instance_security_group_ids = {
+  "v2-lwinux--frontend-1" = null
+  "v2-lwinux--frontend-2" = null
+  "v2-lwinux--worker-1" = null
+  "v2-lwinux--worker-2" = null
+}
+nlb_arn = "arn:aws:elasticloadbalancing:eu-central-1:686699774218:loadbalancer/net/v2-lwinux--nlb/a2bfaec73c3971ce"
+nlb_dns_name = "v2-lwinux--nlb-a2bfaec73c3971ce.elb.eu-central-1.amazonaws.com"
+postgres_address = "v2-lwinux-rds.cbamuw2quynv.eu-central-1.rds.amazonaws.com"
+postgres_connection_string = <sensitive>
+postgres_database_name = "postgres"
+postgres_endpoint = "v2-lwinux-rds.cbamuw2quynv.eu-central-1.rds.amazonaws.com:5432"
+postgres_instance_arn = "arn:aws:rds:eu-central-1:686699774218:db:v2-lwinux-rds"
+postgres_instance_id = "v2-lwinux-rds"
+postgres_port = 5432
+redis_connection_string = "v2-lwinux-v2-ha-voting-app-redis-cluster.fcwbv3.0001.euc1.cache.amazonaws.com:6379"
+redis_endpoint = "v2-lwinux-v2-ha-voting-app-redis-cluster.fcwbv3.0001.euc1.cache.amazonaws.com"
+result_target_group_arn = "arn:aws:elasticloadbalancing:eu-central-1:686699774218:targetgroup/v2-lwinux--result-tg/8d0fa9d639f583bf"
+vote_target_group_arn = "arn:aws:elasticloadbalancing:eu-central-1:686699774218:targetgroup/v2-lwinux--vote-tg/b1fb51d74181f82e"
+vpc_id = "vpc-0d4ac2922d816cd15"

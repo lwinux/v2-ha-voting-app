@@ -23,6 +23,10 @@ provider "aws" {
   region = "eu-central-1"
 }
 
+################################################################################
+# VPC and Networking
+################################################################################
+
 module "aws_vpc" {
   source           = "../../modules/network/vpc"
   vpc_name         = var.vpc.name
@@ -100,6 +104,10 @@ resource "aws_route_table_association" "private" {
   route_table_id = module.private_rt[each.value].rt-id
 }
 
+################################################################################
+# EC2 Compute Instances
+################################################################################
+
 module "compute" {
   source = "../../modules/compute"
   instances = [
@@ -132,8 +140,11 @@ module "compute" {
   user_data = local.user_data_script
 }
 
-# Load Balancer and Target Group
-# ALB in public_a + public_b 
+################################################################################
+# Application Load Balancer (ALB) - Public
+################################################################################
+
+# ALB in public_a + public_b
 resource "aws_lb" "alb" {
   name               = "${var.prefix}-alb"
   internal           = false
@@ -153,7 +164,7 @@ resource "aws_lb" "alb" {
   }
 }
 
-# Vote Target Group (порт 8080)
+# Vote Target Group (port 8080)
 resource "aws_lb_target_group" "vote_tg" {
   name        = "${var.prefix}-vote-tg"
   port        = 8080
@@ -176,7 +187,7 @@ resource "aws_lb_target_group" "vote_tg" {
   }
 }
 
-# Result Target Group (порт 8081)
+# Result Target Group (port 8081)
 resource "aws_lb_target_group" "result_tg" {
   name        = "${var.prefix}-result-tg"
   port        = 8081
@@ -199,11 +210,26 @@ resource "aws_lb_target_group" "result_tg" {
   }
 }
 
-# ALB Listener for HTTP on port 80
-resource "aws_lb_listener" "alb_http" {
+# DNS Module - Creates Route53 records and ACM certificate
+module "dns" {
+  source = "../../modules/dns"
+
+  dns_zone_name = "diogohack.shop"
+  zone_id       = "Z08938612OTP6OO74AL1M" # Specific zone ID (multiple zones with same name exist)
+  domain = {
+    dev  = "lwinux"
+    prod = "lwinux"
+  }
+  alb_dns_name = aws_lb.alb.dns_name
+}
+
+# HTTPS Listener for ALB (port 443)
+resource "aws_lb_listener" "alb_https" {
   load_balancer_arn = aws_lb.alb.arn
-  port              = 80
-  protocol          = "HTTP"
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-2016-08"
+  certificate_arn   = module.dns.certificate_arn
 
   default_action {
     type             = "forward"
@@ -211,9 +237,25 @@ resource "aws_lb_listener" "alb_http" {
   }
 }
 
-# Listener Rule для /result path
+# HTTP to HTTPS Redirect Listener (port 80)
+resource "aws_lb_listener" "alb_http_redirect" {
+  load_balancer_arn = aws_lb.alb.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type = "redirect"
+    redirect {
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
+  }
+}
+
+# Listener Rule for /result path
 resource "aws_lb_listener_rule" "result_path" {
-  listener_arn = aws_lb_listener.alb_http.arn
+  listener_arn = aws_lb_listener.alb_https.arn
   priority     = 100
 
   action {
@@ -228,7 +270,30 @@ resource "aws_lb_listener_rule" "result_path" {
   }
 }
 
-# Attach frontend instances к Vote TG (порт 8080)
+# Listener Rule for Ironhack voting app path with host header
+resource "aws_lb_listener_rule" "ironhack_voting" {
+  listener_arn = aws_lb_listener.alb_https.arn
+  priority     = 50
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.vote_tg.arn
+  }
+
+  condition {
+    host_header {
+      values = ["lwinux.diogohack.shop", "diogohack.shop"]
+    }
+  }
+
+  condition {
+    path_pattern {
+      values = ["/projects/ironhack/voting-app*"]
+    }
+  }
+}
+
+# Attach frontend instances to Vote Target Group (port 8080)
 resource "aws_lb_target_group_attachment" "vote" {
   for_each = {
     for name, id in module.compute.instance_ids :
@@ -240,7 +305,7 @@ resource "aws_lb_target_group_attachment" "vote" {
   port             = 8080
 }
 
-# Attach frontend instances к Result TG (порт 8081)
+# Attach frontend instances to Result Target Group (port 8081)
 resource "aws_lb_target_group_attachment" "result" {
   for_each = {
     for name, id in module.compute.instance_ids :
@@ -252,8 +317,9 @@ resource "aws_lb_target_group_attachment" "result" {
   port             = 8081
 }
 
-
-# Internal NLB (Layer 4) for Backend
+################################################################################
+# Network Load Balancer (NLB) - Internal
+################################################################################
 
 resource "aws_lb" "nlb" {
   name               = "${var.prefix}-nlb"
@@ -290,7 +356,7 @@ resource "aws_lb_listener" "nlb_listener" {
   }
 }
 
-# Attach ONLY worker instances by name "worker" filtering with regex for the compute output instance_ids map
+# Attach only worker instances (filtered by "worker" in name)
 resource "aws_lb_target_group_attachment" "workers" {
   for_each = {
     for name, id in module.compute.instance_ids :
@@ -301,6 +367,10 @@ resource "aws_lb_target_group_attachment" "workers" {
   target_id        = each.value
   port             = 8080
 }
+
+################################################################################
+# Data Layer - Redis and PostgreSQL
+################################################################################
 
 module "redis" {
   source       = "../../modules/redis"
@@ -336,23 +406,3 @@ module "rds" {
   security_group_ids   = [aws_security_group.postgres.id]
   db_subnet_group_name = module.aws_subnet["private_a"].subnet_id
 }
-
-module "dns" {
-  source = "../../modules/dns"
-
-  zone_name = "internal.${var.project_name}.internal"
-  vpc_id    = module.aws_vpc.vpc_id
-
-  alb = {
-    dns_name = aws_lb.alb.dns_name
-    zone_id  = aws_lb.alb.zone_id
-    records  = ["voting-app"] # will create voting-app.internal.ha-voting-app.local
-  }
-
-  # nlb = {
-  #   dns_name = aws_lb.nlb.dns_name
-  #   zone_id  = aws_lb.nlb.zone_id
-  #   records  = ["voting-app"] # will create voting-app.internal.ha-voting-app.internal
-  # }
-}
-
