@@ -7,7 +7,7 @@ locals {
   additional_ssh_keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEN11LBZp4SNdxWiOqQLyxVi2tunely2kKmVfOOZzGGz vmadmin@vm2",
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEkzk7DrGS6MIHy3H9pNfm1yHBWpRsE3XT+HMFLUlP1u mr.pip@MacBookAir",
-    "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDXvKFYoAByU5q6nRvxSYxCY55hxYq1UmlnEWaa7O/KkDfYY3eLuZu/IEFeQ/h1eOQVQMHg/XRecKvAijlrGwPJnh6D43jJ/R+lZK7AFwiI33df9UGFigVuTJ+HB/yhJp9KuRdT3+g+EpbvFpXNrNfCSfJBoV+0J/cwf3XCvUqNGXOSILYOHqRMNrGk6BVB//U6ZBkepuea0/rxTBhgL+XFq3QnpLTZ4IedkSvgrvRQcKjNoIntScp62UkP+U1ijodxVZI0ZE7m3JPaOshWK/y2cyi18Z6JeueNS1psJ+7aSp4qUWMXCWfU4piE4aRP48NupeTXSjSlvXkHyCSPVrFp lily-terraform-feb-2026-eu-west-3"
+    "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDXvKFYoAByU5q6nRvxSYxCY55hxYq1UmlnEWaa7O/KkDfYY3eLuZu/IEFeQ/h1eOQVQMHg/XRecKvAijlrGwPJnh6D43jJ/R+lZK7AFwiI33df9UGFigVuTJ+HB/yhJp9KuRdT3+g+EpbvFpXNrNfCSfJBoV+0J/cwf3XCvUqNGXOSILYOHqRMNrGk6BVB//U6ZBkepuea0/rxTBhgL+XFq3QnpLTZ4IedkSvgrvRQcKjNoIntScp62UkP+U1ijodxVZI0ZE7m3JPaOshWK/y2cyi18Z6JeueNS1psJ+7aSp4qUWMXCWfU4piE4aRP48NupeTXSjSlvXkHyCSPVrFp alex-frankfurt-key"
   ]
 
   user_data_script = <<-EOF
@@ -20,7 +20,7 @@ locals {
 
 
 provider "aws" {
-  region = "eu-west-3"
+  region = "eu-central-1"
 }
 
 module "aws_vpc" {
@@ -329,6 +329,7 @@ module "redis" {
 module "rds" {
   source               = "../../modules/postgres"
   name                 = "${var.prefix}rds"
+  db_name              = "postgres"
   username             = var.username
   password             = var.password
   private_subnet_ids   = [for k, v in module.aws_subnet : v.subnet_id if startswith(k, "private_")]
