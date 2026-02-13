@@ -69,6 +69,13 @@ Multi-stack DevOps infrastructure automation project deploying a highly availabl
 - Deployed worker app on backend instances
 - Configured load balancer routing and health checks
 
+### 5. DNS and HTTPS Configuration (Terraform)
+- Created DNS module for Route53 record management
+- Integrated AWS Certificate Manager (ACM) for SSL/TLS certificates
+- Configured HTTPS listener on ALB with automatic certificate validation
+- Set up HTTP to HTTPS redirect (301)
+- Configured custom domain with DNS CNAME records
+
 ---
 
 ## Key Challenges and Solutions
@@ -217,7 +224,6 @@ v2-ha-voting-app/
 
 ## Future Improvements
 - Implement Auto Scaling Groups for dynamic scaling
-- Add HTTPS/SSL certificates via AWS Certificate Manager
 - Set up CloudWatch monitoring and alarms
 - Implement CI/CD pipeline with GitHub Actions
 - Use AWS Secrets Manager for sensitive data
