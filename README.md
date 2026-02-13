@@ -19,12 +19,16 @@ Multi-stack DevOps infrastructure automation project deploying a highly availabl
 ---
 
 ## Architecture
+
+![High Availability Architecture](docs/images/architecture-v2-ha.png)
+
+### Application Flow
 ```
-[User] → [ALB] → [Vote App (Frontend-1/2)] → [Redis]
-                                                ↓
-                 [Worker App (Worker-1/2)] → [PostgreSQL RDS]
-                                                ↓
-                 [Result App (Frontend-1/2)] ← [PostgreSQL RDS]
+[Users] → [DNS/Route53] → [ALB/HTTPS] → [Vote/Result Apps (AZ-A + AZ-B)]
+                                                      ↓
+                          [Worker Apps (Private AZ-A + AZ-B)] 
+                                                      ↓
+                          [RDS PostgreSQL (Multi-AZ)] + [ElastiCache Redis]
 ```
 
 ### Infrastructure Components
