@@ -68,3 +68,19 @@ variable "environment" {
   type        = string
   default     = "dev"
 }
+
+variable "ec2_key1" {
+  description = "First SSH public key"
+  type        = string
+}
+
+variable "ec2_key2" {
+  description = "Second SSH public key"
+  type        = string
+}
+
+variable "ec2_key3" {
+  description = "Third SSH public key"
+  type        = string
+}
+
